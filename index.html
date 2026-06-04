@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrace Córdoba - Plataforma de Trazabilidad</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2b6cb0;
+            --accent: #3182ce;
+            --success: #38a169;
+            --success-light: #e6fffa;
+            --warning: #dd6b20;
+            --warning-light: #fffaf0;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #edf2f7;
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        .badge-container {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            padding: 6px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-weight: bold;
+            color: #718096;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-light);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .impact-banner {
+            background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+            border-left: 5px solid var(--success);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .impact-title {
+            font-weight: bold;
+            color: #234e52;
+            margin-bottom: 5px;
+        }
+
+        .impact-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #2f855a; }
+        .btn-warning { background-color: var(--warning); }
+        .btn-warning:hover { background-color: #c05621; }
+
+        .qr-box {
+            border: 2px dashed #a0aec0;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            margin: 15px 0;
+        }
+
+        .qr-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f7fafc;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-transit { background-color: #feebc8; color: #9c4221; }
+        .status-delivered { background-color: #c6f6d5; color: #22543d; }
+
+        .theoretical-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .theoretical-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+        }
+
+        .q-box {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .q-box strong {
+            color: var(--primary-light);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        footer {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        /* Toast feedback */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d3748;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EcoTrace Córdoba</h1>
+        <p>Logística Inversa Inteligente y Trazabilidad de Envases Industriales</p>
+        <div class="badge-container">
+            <span class="badge">IPEMyT N° 319 "Roberto Fontanarrosa"</span>
+            <span class="badge">Hackathon Escolar 2026</span>
+            <span class="badge">Módulo: Informática</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- PESTAÑAS DE NAVEGACIÓN -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('emisor')">🏭 Rol 1: Empresa Emisora</button>
+            <button class="tab-btn" onclick="switchTab('receptor')">📦 Rol 2: Empresa Receptora</button>
+            <button class="tab-btn" onclick="switchTab('datos')">📊 Registro de Trazabilidad</button>
+        </div>
+
+        <!-- PANEL EMISOR -->
+        <div id="panel-emisor" class="panel active">
+            <div class="impact-banner">
+                <div class="impact-title">🌱 Indicador de Sostenibilidad Mensual (Consolidado)</div>
+                <div class="impact-value" id="plastic-metric">-520 kg de Plástico Virgen Evitado</div>
+                <p style="font-size: 12px; color: #2c7a7b; margin-top: 5px;">Equivale a un ahorro de 1,248 kg de CO₂ de huella de carbono industrial.</p>
+            </div>
+
+            <div class="grid-2">
+                <!-- FORMULARIO DE DESPACHO -->
+                <div class="card">
+                    <h3>Registrar Salida de Envases y Productos</h3>
+                    <form id="form-despacho" onsubmit="registrarDespacho(event)">
+                        <div class="form-group">
+                            <label for="cliente">Empresa Destino / Receptora (Córdoba):</label>
+                            <select id="cliente" required>
+                                <option value="Planta Renault Córdoba">Planta Renault Córdoba (Autopartista)</option>
+                                <option value="Química Mediterránea S.A.">Química Mediterránea S.A. (Química)</option>
+                                <option value="Alimentos Arcor Córdoba">Alimentos Arcor Córdoba (Alimenticia)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo">Tipo de Envase Retornable:</label>
+                            <select id="tipo" required>
+                                <option value="Pallet Plástico HDPE">Pallet Plástico de Alta Densidad (HDPE)</option>
+                                <option value="Tambor Químico 200L">Tambor Químico Industrial (200 Litros)</option>
+                                <option value="Contenedor IBC Gris">Contenedor IBC (1000 Litros)</option>
+                                <option value="Cajón Plástico Apilable">Cajón Plástico Industrial Reforzado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cantidad">Cantidad de Envases Despachados:</label>
+                            <input type="number" id="cantidad" min="1" value="25" required>
+                        </div>
+                        <button type="submit" class="btn">Generar Remito y Código QR de Salida</button>
+                    </form>
+                </div>
+
+                <!-- SIMULADOR DE ACCIÓN / IMPRESIÓN -->
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3>Código QR Generado para el Lote</h3>
+                    <p style="font-size: 13px; color: #4a5568; margin-bottom: 10px;">Este código se imprime automáticamente y se adhiere al pallet/contenedor físico antes de cargar el camión en planta.</p>
+                    <div class="qr-box">
+                        <div class="qr-icon">🔳</div>
+                        <div id="qr-text" style="font-family: monospace; font-size: 12px; color: var(--primary);">ID_LOTE: PENDING-SCAN</div>
+                    </div>
+                    <p style="font-size: 11px; text-align: center; color: #718096;">Estampa de tiempo: Justo ahora | Origen: Zona Industrial Córdoba</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL RECEPTOR -->
+        <div id="panel-receptor" class="panel">
+            <div class="grid-2">
+                <!-- ESCANER DE RECEPCIÓN -->
+                <div class="card">
+                    <h3>Confirmar Recepción (Escáner de Planta)</h3>
+                    <p style="font-size: 13px; color: #4a5568; margin-bottom: 15px;">Al arribar el camión, el operario de la empresa receptora escanea los códigos con la cámara integrada.</p>
+                    
+                    <div class="qr-box" style="background-color: #edf2f7; border-color: var(--accent);">
+                        <div class="qr-icon" style="color: var(--accent);">📷</div>
+                        <p style="font-size: 14px; font-weight: bold;">Simular Cámara de Dispositivo</p>
+                    </div>
+
+                    <button class="btn btn-success" onclick="simularEscaneoRecepcion()">Simular Escaneo de Código QR Recibido</button>
+                </div>
+
+                <!-- GESTIÓN DE LOGÍSTICA INVERSA -->
+                <div class="card">
+                    <h3>Contenedores Vacíos (Listos para Devolución)</h3>
+                    <p style="font-size: 13px; color: #4a5568; margin-bottom: 15px;">Cuando la mercadería es consumida en la línea de producción, el contenedor pasa a estado "Vacío". El sistema agrupa los activos para coordinar el viaje de regreso.</p>
+                    
+                    <div style="background: var(--warning-light); border: 1px solid #feebc8; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 13px;">
+                        <strong>Acumulado en Bahía de Carga:</strong>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>35 Pallets Plásticos HDPE</li>
+                            <li>12 Tambores Químicos 200L</li>
+                        </ul>
+                    </div>
+
+                    <button class="btn btn-warning" onclick="solicitarRetiro()">Generar Orden de Retiro Logística Inversa</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE DATOS / HISTORIAL -->
+        <div id="panel-datos" class="panel">
+            <h3>Historial de Trazabilidad en Tiempo Real (Blockchain / Base de Datos)</h3>
+            <p style="font-size: 13px; color: #4a5568; margin-bottom: 15px;">Registro de auditoría digital inmutable para dar cumplimiento a la futura Ley de Envases con Responsabilidad Extendida del Productor (REP).</p>
+            
+            <div class="table-responsive">
+                <table id="tabla-trazabilidad">
+                    <thead>
+                        <tr>
+                            <th>ID Lote</th>
+                            <th>Tipo Envase</th>
+                            <th>Cantidad</th>
+                            <th>Destinatario</th>
+                            <th>Estado Actual</th>
+                            <th>Último Movimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#QR-2026-001</td>
+                            <td>Pallet Plástico HDPE</td>
+                            <td>40</td>
+                            <td>Planta Renault Córdoba</td>
+                            <td><span class="status-pill status-delivered">Devuelto al Origen</span></td>
+                            <td>Hace 2 horas (Lavado y Apto)</td>
+                        </tr>
+                        <tr>
+                            <td>#QR-2026-002</td>
+                            <td>Tambor Químico 200L</td>
+                            <td>15</td>
+                            <td>Química Mediterránea S.A.</td>
+                            <td><span class="status-pill status-transit">En Destino (Vacío)</span></td>
+                            <td>Ayer (Esperando Camión)</td>
+                        </tr>
+                        <tr>
+                            <td>#QR-2026-003</td>
+                            <td>Contenedor IBC Gris</td>
+                            <td>8</td>
+                            <td>Alimentos Arcor Córdoba</td>
+                            <td><span class="status-pill status-transit">En Tránsito</span></td>
+                            <td>Hoy 08:30 AM (Camión en Ruta)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECCIÓN TEÓRICA ENTREGABLE OBLIGATORIA -->
+        <div class="theoretical-section">
+            <h2>Soporte de Ingeniería y Respuestas de Defensa (Hackathon)</h2>
+            
+            <div class="q-box">
+                <strong>Pregunta 1: ¿Qué tipo de envase industrial se rompe o se pierde más? ¿Cómo evitarlo?</strong>
+                <p>Los pallets de madera tradicionales y bidones plásticos finos sufren la mayor tasa de descarte y pérdida debido al descuido operativo. Lo resolvemos migrando a envases plásticos de alta densidad (HDPE) estandarizados y mediante un <em>"Sistema de Custodia Digital"</em> en el software: al escanear la recepción, la responsabilidad legal/financiera se traspasa al cliente en tiempo real, aplicando recargos si el activo se pierde.</p>
+            </div>
+
+            <div class="q-box">
+                <strong>Pregunta 2: ¿Qué incentivo le darías a un cliente para que devuelva los envases rápido?</strong>
+                <p>Implementamos un sistema de <strong>Gamificación y Créditos Verdes Comerciales</strong>. Las empresas que devuelven los contenedores en menos de 7 días acumulan puntos de prioridad canjeables por descuentos en fletes logísticos del mes entrante y obtienen el certificado automático "Sello Verde Córdoba Sostenible" para deducciones impositivas ESG corporativas.</p>
+            </div>
+
+            <div class="q-box">
+                <strong>Pregunta 3: ¿Cómo medir la huella de envase (kg de CO₂ ahorrado por reutilización)?</strong>
+                <p>El sistema cuenta con un algoritmo en el backend que aplica la ecuación matemática del Análisis de Ciclo de Vida: <code>CO₂ ahorrado = N × (FabVirgen - Lavado) - (Distancia × Flete)</code>. Por cada pallet plástico reutilizado, el software registra informáticamente un ahorro de <strong>2.4 kg de CO₂ equivalente</strong> y <strong>1.1 kg de resina plástica cruda</strong>.</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">¡Acción registrada con éxito!</div>
+
+    <footer>
+        <p>© 2026 EcoTrace Córdoba - Desarrollado para la especialidad de Informática - IPEMyT N° 319</p>
+    </footer>
+
+    <script>
+        // Lógica de control de la app web interactiva
+        let acumuladoPlastico = 520;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+            
+            // Activar botón seleccionado
+            const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.innerText.toLowerCase().includes(tabId));
+            if(activeBtn) activeBtn.classList.add('active');
+            else {
+                // fallback manual
+                if(tabId === 'emisor') document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                if(tabId === 'receptor') document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                if(tabId === 'datos') document.querySelectorAll('.tab-btn')[2].classList.add('active');
+            }
+
+            document.getElementById(`panel-${tabId}`).classList.add('active');
+        }
+
+        function registrarDespacho(event) {
+            event.preventDefault();
+            const cliente = document.getElementById('cliente').value;
+            const tipo = document.getElementById('tipo').value;
+            const cantidad = document.getElementById('cantidad').value;
+            const randomID = "QR-2026-" + Math.floor(100 + Math.random() * 900);
+
+            // Cambiar texto de simulación QR
+            document.getElementById('qr-text').innerText = `ID_LOTE: #${randomID}\nDEST: ${cliente.substring(0,12)}...\nCANT: ${cantidad}`;
+            
+            // Agregar fila a la tabla de trazabilidad dinámicamente
+            const tabla = document.getElementById('tabla-trazabilidad').getElementsByTagName('tbody')[0];
+            const nuevaFila = tabla.insertRow(0);
+            nuevaFila.innerHTML = `
+                <td>#${randomID}</td>
+                <td>${tipo}</td>
+                <td>${cantidad}</td>
+                <td>${cliente}</td>
+                <td><span class="status-pill status-transit">En Tránsito</span></td>
+                <td>Justo ahora (Despachado de Planta)</td>
+            `;
+
+            showToast(`¡Despacho Exitoso! Lote #${randomID} registrado.`);
+        }
+
+        function simularEscaneoRecepcion() {
+            showToast("Código QR Escaneado en Planta Receptora. Estado actualizado.");
+            // Actualizar la última fila en tránsito a entregada para simular el cambio de datos
+            const filas = document.getElementById('tabla-trazabilidad').getElementsByTagName('tbody')[0].rows;
+            if(filas.length > 0) {
+                filas[0].cells[4].innerHTML = '<span class="status-pill status-delivered" style="background-color:#bee3f8; color:#2b6cb0;">Recibido en Planta</span>';
+                filas[0].cells[5].innerText = "Escaneado por Operario Destino";
+            }
+        }
+
+        function solicitarRetiro() {
+            showToast("Orden de Retiro Generada. Camión de Logística Inversa asignado.");
+            acumuladoPlastico += 38;
+            document.getElementById('plastic-metric').innerText = `-${acumuladoPlastico} kg de Plástico Virgen Evitado`;
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
